@@ -1,0 +1,19 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Personal Claude Code notes
+CLAUDE.local.md
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / React
+node_modules/
+dist/
+
+# macOS
+.DS_Store
