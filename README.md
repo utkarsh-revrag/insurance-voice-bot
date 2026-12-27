@@ -12,7 +12,7 @@ Built for **FDE training, weeks 1–2**, on [LiveKit Agents](https://docs.liveki
 ## How it works
 
 ```
-Caller (browser mic) → LiveKit Cloud room → agent on the developer's machine
+Caller (browser mic) → LiveKit Cloud room → agent on LiveKit Cloud (Mumbai)
   STT (AssemblyAI) → LLM (Gemma 4 31B) → TTS (Cartesia Sonic 3) → back to the caller
 ```
 
@@ -41,7 +41,12 @@ lk agent dev         # runs the agent and prints an Agent Console link
 ```
 
 Open the Agent Console link, click **Start a session**, allow the microphone, and talk to Priya.
-The agent only answers while `lk agent dev` is running; it isn't deployed to LiveKit Cloud.
+
+## Deployment
+
+- **Agent:** LiveKit Cloud, region `ap-south` (Mumbai). First deployed with `lk agent create`; after a
+  code change, run `lk agent deploy` from `agent/`. LiveKit supplies the `LIVEKIT_*` keys.
+- Don't run `lk agent dev` while testing the deployed agent, or your local copy may answer the call.
 
 ## Project layout
 
@@ -49,6 +54,7 @@ The agent only answers while `lk agent dev` is running; it isn't deployed to Liv
 .
 ├── agent/                 # LiveKit's Python agent starter, customised
 │   ├── src/agent.py       # Priya: prompt, models, turn settings
+│   ├── livekit.toml       # which LiveKit agent to deploy to (no secrets)
 │   ├── pyproject.toml     # dependencies (uv)
 │   ├── uv.lock
 │   └── .env.example       # LIVEKIT_* names, no values
