@@ -46,18 +46,49 @@ Open the Agent Console link, click **Start a session**, allow the microphone, an
 
 - **Agent:** LiveKit Cloud, region `ap-south` (Mumbai). First deployed with `lk agent create`; after a
   code change, run `lk agent deploy` from `agent/`. LiveKit supplies the `LIVEKIT_*` keys.
+- **Talk page:** `web/`, a small page and FastAPI backend for Vercel (Root Directory `web`).
 - Don't run `lk agent dev` while testing the deployed agent, or your local copy may answer the call.
+
+## Call limits
+
+The demo runs on free credits, so the talk page's backend checks these limits before each call.
+Change them with environment variables; no code change is needed.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `MAX_CALL_SECONDS` | 60 | Priya says goodbye and ends the call |
+| `CALLS_PER_PERSON` | 2 | Calls per browser, remembered with a cookie |
+| `CALLS_PER_NETWORK` | 10 | Calls per internet address, which an office shares |
+| `CALLS_PER_HOUR` | 5 | Calls per hour, everyone together |
+| `CALLS_IN_TOTAL` | 40 | Calls ever; set to 0 to switch the demo off |
+
+Clearing cookies gets around the per-person limit, so the hourly and total limits are what protect
+the credits. Each call is one row in the `voice_calls` table (`web/schema.sql`).
+
+To run the page locally, copy `web/.env.example` to `web/.env`, fill it in, then from `web/`:
+
+```bash
+uv run uvicorn main:app --reload
+```
 
 ## Project layout
 
 ```
 .
 ├── agent/                 # LiveKit's Python agent starter, customised
-│   ├── src/agent.py       # Priya: prompt, models, turn settings
+│   ├── src/agent.py       # Priya: models and turn settings
+│   ├── src/prompt.py      # what Priya says and how she behaves
+│   ├── src/call_limits.py # ends calls at the time limit
 │   ├── livekit.toml       # which LiveKit agent to deploy to (no secrets)
 │   ├── pyproject.toml     # dependencies (uv)
 │   ├── uv.lock
 │   └── .env.example       # LIVEKIT_* names, no values
+├── web/                   # talk page and its backend
+│   ├── main.py            # checks the limits, then hands out a call pass
+│   ├── limits.py          # counts calls in Postgres
+│   ├── visitors.py        # recognises returning visitors
+│   ├── call_pass.py       # makes the signed LiveKit token
+│   └── public/            # the page itself
 ├── NOTES.md               # the three setting changes
 └── README.md
 ```

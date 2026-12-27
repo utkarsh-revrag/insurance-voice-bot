@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Talk to Priya</title>
+    <style>
+      body {
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 48px 24px;
+        font: 17px/1.6 system-ui, sans-serif;
+        color: #1f2a30;
+        background: #f6f8fa;
+      }
+      h1 { line-height: 1.2; }
+      button {
+        padding: 12px 24px;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: #14606b;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.6; cursor: default; }
+      #status { min-height: 1.6em; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Talk to Priya</h1>
+      <p>
+        Priya is a practice voice assistant for a made-up insurer, Sunrise Insurance. She asks what
+        cover you need and sums it up for an advisor.
+      </p>
+      <p>Allow the microphone when asked, then try: “I need health insurance for my family.”</p>
+      <button id="talk" type="button">Talk to Priya</button>
+      <p id="status" role="status"></p>
+      <p>
+        <strong>Please don’t share real personal details.</strong> This is a demo, calls may be
+        recorded, and nobody will call you back. Each person gets a couple of short calls.
+      </p>
+      <noscript>This page needs JavaScript to start a call.</noscript>
+    </main>
+    <script
+      src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js"
+      integrity="sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b"
+      crossorigin="anonymous"
+    ></script>
+    <script src="app.js"></script>
+  </body>
+</html>
