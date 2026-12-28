@@ -39,5 +39,6 @@ def start_call(request: Request, response: Response):
     }
 
 
-# Vercel serves public/ itself; this line is for running the page locally
-app.mount("/", StaticFiles(directory=Path(__file__).parent / "public", html=True))
+# Vercel serves public/ itself and leaves it out of the backend, so only do this locally
+if not config.IS_LIVE:
+    app.mount("/", StaticFiles(directory=Path(__file__).parent / "public", html=True))
