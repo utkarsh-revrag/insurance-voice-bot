@@ -4,7 +4,9 @@ Three settings changed one at a time on the Priya insurance bot, each tested in 
 Console. Evidence comes from LiveKit Agent Observability (session traces and logs, read with
 `lk analytics session ...`), not just from listening.
 
-All settings live in [`agent/src/agent.py`](agent/src/agent.py), in the `AgentSession(...)` block.
+The voice is set in [`agent/src/agent.py`](agent/src/agent.py), and turn detection and interruptions in
+[`agent/src/talk_modes.py`](agent/src/talk_modes.py). You can try changes 2 and 3 yourself on the
+[talk page](https://insurance-voice-bot-kappa.vercel.app).
 
 ## 1. Voice (TTS)
 

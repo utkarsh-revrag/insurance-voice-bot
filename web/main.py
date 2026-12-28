@@ -2,10 +2,12 @@
 
 import logging
 from pathlib import Path
+from typing import Literal
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 import config
 from call_pass import make_call_pass
@@ -17,8 +19,13 @@ logger = logging.getLogger("talk-page")
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
+class CallIn(BaseModel):
+    # The settings behind each mode are in agent/src/talk_modes.py
+    mode: Literal["normal", "impatient", "unstoppable"]
+
+
 @app.post("/api/call")
-def start_call(request: Request, response: Response):
+def start_call(call: CallIn, request: Request, response: Response):
     visitor_id = get_visitor_id(request)
     try:
         calls_left = use_one_call(visitor_id, get_network_id(request))
@@ -33,7 +40,7 @@ def start_call(request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
     return {
         "url": config.LIVEKIT_URL,
-        "token": make_call_pass(),
+        "token": make_call_pass(call.mode),
         "max_seconds": config.MAX_CALL_SECONDS,
         "calls_left": calls_left,
     }

@@ -1,0 +1,111 @@
+:root {
+  --ink: #2b1d3a;
+  --teal: #0b7a75;
+  --orange: #c2410c;
+  --pink: #b5175e;
+  --call: var(--orange); /* becomes the colour of the mode being used */
+  --level: 0; /* how loud Priya is right now, 0 to 1 */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  font: 17px/1.55 system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(#ffd9a0, #ffeccf 45%, #fff8ee) no-repeat #fff8ee;
+}
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 20px 32px;
+}
+
+header { max-width: 560px; margin: 0 auto; text-align: center; }
+h1 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -0.02em; }
+h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; }
+p { margin: 0; }
+
+/* The sun: glows with Priya's voice, and its ring counts down the call */
+.stage { margin: 28px 0 32px; text-align: center; }
+.sun {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  margin: 0 auto 20px;
+}
+.sun::before {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe07a, #ff9d3c 60%, #f4703a);
+  box-shadow: 0 0 calc(24px + var(--level) * 70px) calc(4px + var(--level) * 26px) #ff9d3c99;
+  transform: scale(calc(1 + var(--level) * 0.14));
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 5; }
+.ring-track { stroke: #ffffffb3; }
+.ring-left {
+  stroke: var(--call);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+[data-call="idle"] .ring-left { opacity: 0; }
+.timer { position: relative; font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#status { min-height: 1.6em; font-size: 1.1rem; font-weight: 600; }
+[data-call="connecting"] .sun::before { animation: breathe 1.2s ease-in-out infinite alternate; }
+@keyframes breathe { to { transform: scale(1.1); } }
+
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.mode {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: #fff;
+  border: 2px solid transparent;
+  border-radius: 24px;
+  box-shadow: 0 6px 24px #7a3d0a1f;
+  transition: transform 0.2s, border-color 0.2s, opacity 0.2s;
+}
+.normal { --mode: var(--teal); --tint: #e0f4f1; }
+.impatient { --mode: var(--orange); --tint: #ffeadb; }
+.unstoppable { --mode: var(--pink); --tint: #fde4ef; }
+.mode h2 { color: var(--mode); }
+.try { flex: 1; padding: 10px 14px; font-size: 0.95rem; background: var(--tint); border-radius: 14px; }
+.mode:hover { transform: translateY(-4px); }
+.mode.active { border-color: var(--mode); }
+[data-call]:not([data-call="idle"]) .mode:not(.active) { opacity: 0.5; transform: none; }
+
+button {
+  padding: 13px 24px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--mode);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.12s;
+}
+button:hover:enabled { filter: brightness(1.12); }
+button:active:enabled { transform: scale(0.96); }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+button:disabled { cursor: default; }
+
+footer { max-width: 640px; margin: 32px auto 0; font-size: 0.9rem; text-align: center; }
+
+@media (max-width: 760px) {
+  main { padding-top: 28px; }
+  .modes { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}

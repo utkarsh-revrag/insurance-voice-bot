@@ -12,9 +12,10 @@ import config
 START_WITHIN_SECONDS = 60
 
 
-def make_call_pass() -> str:
+def make_call_pass(mode: str) -> str:
     # The agent reads these. They are inside the signed token, so nobody can change them.
-    limits = {
+    details = {
+        "mode": mode,
         "max_seconds": config.MAX_CALL_SECONDS,
         "start_by": int(time.time()) + START_WITHIN_SECONDS,
     }
@@ -32,7 +33,7 @@ def make_call_pass() -> str:
         )
         .with_room_config(
             RoomConfiguration(
-                agents=[RoomAgentDispatch(agent_name="agent", metadata=json.dumps(limits))]
+                agents=[RoomAgentDispatch(agent_name="agent", metadata=json.dumps(details))]
             )
         )
         .to_jwt()

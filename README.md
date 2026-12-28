@@ -5,8 +5,8 @@ works out what cover they need (health, term life or motor; who it's for; ages; 
 budget; city; a callback time), summarises it, and promises an advisor callback.
 Built for **FDE training, weeks 1–2**, on [LiveKit Agents](https://docs.livekit.io/agents/).
 
-- **Talk to Priya:** https://insurance-voice-bot-kappa.vercel.app (2 calls of 1 minute each; see [Call limits](#call-limits))
-- **Agent code:** [`agent/src/agent.py`](agent/src/agent.py) for the models and turn settings, [`agent/src/prompt.py`](agent/src/prompt.py) for the prompt
+- **Talk to Priya:** https://insurance-voice-bot-kappa.vercel.app (3 calls of 2 minutes each; see [Call limits](#call-limits))
+- **Agent code:** [`agent/src/agent.py`](agent/src/agent.py) for the models, [`agent/src/talk_modes.py`](agent/src/talk_modes.py) for the turn settings, [`agent/src/prompt.py`](agent/src/prompt.py) for the prompt
 - **Setting-change notes:** [`NOTES.md`](NOTES.md), covering voice, turn detection and interruptions, with evidence
 - **LiveKit Cloud project:** `insurance-voice-bot` · `wss://insurance-voice-bot-3z5qqpj0.livekit.cloud`
 
@@ -51,6 +51,19 @@ Open the Agent Console link, click **Start a session**, allow the microphone, an
   Vercel redeploys it when `main` changes (Root Directory `web`).
 - Don't run `lk agent dev` while testing the deployed agent, or your local copy may answer the call.
 
+## Talk modes
+
+The page has three buttons, so people can feel the setting changes from [`NOTES.md`](NOTES.md):
+
+| Button | Setting | What you notice |
+|---|---|---|
+| **Normal** | LiveKit's turn detector, interruptions on | She waits while you think, and stops when you interrupt |
+| **Impatient** | Silence only (VAD) | She replies as soon as you pause, even mid-sentence |
+| **Won't stop talking** | Interruptions off | She finishes her sentence even if you talk over her |
+
+It is one agent, not three. The backend puts the chosen mode in the signed pass, and Priya reads it
+when the call starts. The settings are in [`agent/src/talk_modes.py`](agent/src/talk_modes.py).
+
 ## Call limits
 
 Priya runs on free LiveKit credits (about 50 minutes of talking), so the talk page limits how much
@@ -58,11 +71,11 @@ people can use her.
 
 | Limit | Default | In simple words | Setting |
 |---|---|---|---|
-| Call length | 60 seconds | Priya says goodbye and ends the call | `MAX_CALL_SECONDS` |
-| Per person | 2 calls | Each browser gets 2 calls, remembered with a cookie | `CALLS_PER_PERSON` |
-| Per network | 10 calls | People on the same Wi-Fi or office network share 10 calls | `CALLS_PER_NETWORK` |
-| Per hour | 5 calls | Everyone together can make 5 calls in any hour | `CALLS_PER_HOUR` |
-| In total | 40 calls | After 40 calls the demo stops | `CALLS_IN_TOTAL` |
+| Call length | 2 minutes | Priya says goodbye and ends the call | `MAX_CALL_SECONDS` |
+| Per person | 3 calls | Each browser gets 3 calls, enough to try every mode, remembered with a cookie | `CALLS_PER_PERSON` |
+| Per network | 15 calls | People on the same Wi-Fi or office network share 15 calls | `CALLS_PER_NETWORK` |
+| Per hour | 15 calls | Everyone together can make 15 calls in any hour | `CALLS_PER_HOUR` |
+| In total | 15 calls | After 15 calls the demo stops | `CALLS_IN_TOTAL` |
 
 **How it works**
 
@@ -73,11 +86,12 @@ people can use her.
    page doesn't give anyone more time.
 
 **What it can't do:** there is no login, so "per person" really means "per browser". Someone who
-switches browsers or clears their cookies gets 2 more calls. The hourly and total limits still apply
-to them, and those are what protect the credits.
+switches browsers or clears their cookies gets 3 more calls. The total limit still applies to them,
+and that is what protects the credits.
 
 **To change a limit,** set it in `web/.env`, or in Vercel's environment variables and then redeploy.
-The defaults are in `web/config.py`. Set `CALLS_IN_TOTAL` to 0 to switch the demo off.
+The defaults are in `web/config.py`. Set `CALLS_IN_TOTAL` to 0 to switch the demo off. To start
+counting again, empty the table with `TRUNCATE voice_calls;`.
 
 ### Run the talk page locally
 
@@ -93,8 +107,9 @@ uv run uvicorn main:app --reload
 ```
 .
 ├── agent/                 # LiveKit's Python agent starter, customised
-│   ├── src/agent.py       # Priya: models and turn settings
+│   ├── src/agent.py       # Priya: models and call setup
 │   ├── src/prompt.py      # what Priya says and how she behaves
+│   ├── src/talk_modes.py  # the settings behind each talk mode
 │   ├── src/call_limits.py # ends calls at the time limit
 │   ├── livekit.toml       # which LiveKit agent to deploy to (no secrets)
 │   ├── pyproject.toml     # dependencies (uv)

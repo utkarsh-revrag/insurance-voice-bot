@@ -15,9 +15,9 @@ LIVEKIT_API_SECRET = os.environ["LIVEKIT_API_SECRET"]
 # Vercel sets VERCEL=1 on its own servers
 IS_LIVE = os.getenv("VERCEL") == "1"
 
-MAX_CALL_SECONDS = int(os.getenv("MAX_CALL_SECONDS", "60"))
-CALLS_PER_PERSON = int(os.getenv("CALLS_PER_PERSON", "2"))
+MAX_CALL_SECONDS = int(os.getenv("MAX_CALL_SECONDS", "120"))
+CALLS_PER_PERSON = int(os.getenv("CALLS_PER_PERSON", "3"))
 # Higher than CALLS_PER_PERSON because everyone in one office shares an internet address
-CALLS_PER_NETWORK = int(os.getenv("CALLS_PER_NETWORK", "10"))
-CALLS_PER_HOUR = int(os.getenv("CALLS_PER_HOUR", "5"))
-CALLS_IN_TOTAL = int(os.getenv("CALLS_IN_TOTAL", "40"))
+CALLS_PER_NETWORK = int(os.getenv("CALLS_PER_NETWORK", "15"))
+CALLS_PER_HOUR = int(os.getenv("CALLS_PER_HOUR", "15"))
+CALLS_IN_TOTAL = int(os.getenv("CALLS_IN_TOTAL", "15"))

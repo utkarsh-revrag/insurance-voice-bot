@@ -7,7 +7,6 @@ from livekit.agents import (
     AgentSession,
     JobContext,
     STTContextOptions,
-    TurnHandlingOptions,
     cli,
     inference,
     room_io,
@@ -16,6 +15,7 @@ from livekit.plugins import ai_coustics
 
 from call_limits import read_limits, refuse_call, start_call_timer
 from prompt import GREETING, INSTRUCTIONS
+from talk_modes import read_mode, turn_handling_for
 
 logger = logging.getLogger("agent")
 
@@ -93,23 +93,8 @@ async def my_agent(ctx: JobContext):
             model="cartesia/sonic-3",
             voice="9626c31c-bec5-4cca-baa8-f8ba9e84c8bc",  # Jacqueline: confident young female
         ),
-        turn_handling=TurnHandlingOptions(
-            # The LiveKit turn detector determines when the user is done speaking and the agent should respond.
-            # TurnDetector is an end-of-turn model that listens to the user's audio directly, combining
-            # semantic understanding with acoustic cues (intonation, pitch, rhythm) for state-of-the-art accuracy.
-            # AgentSession supplies the required VAD automatically.
-            # See more at https://docs.livekit.io/agents/build/turns
-            turn_detection=inference.TurnDetector(),
-            # Adaptive interruptions use the turn detector to tell a real interruption from a
-            # backchannel like "mhm" or "right", so the agent keeps talking through the latter.
-            # This model is on by default on LiveKit Cloud and in dev mode. To use the model elsewhere,
-            # uncomment the `interruption` line. Self-hosted usage past the monthly allowance is billed.
-            # See https://docs.livekit.io/deploy/admin/quotas-and-limits/#adaptive-interruption-handling for more information.
-            # interruption={"mode": "adaptive"},
-            # allow the LLM to generate a response while waiting for the end of turn
-            # See more at https://docs.livekit.io/agents/build/audio/#preemptive-generation
-            preemptive_generation={"enabled": True},
-        ),
+        # When Priya replies, and whether she can be interrupted
+        turn_handling=turn_handling_for(read_mode(ctx)),
         # Expressive mode injects the TTS provider's markup guide into the LLM prompt, so the model
         # emits inline delivery tags (emotion, pacing, non-verbal sounds) that the TTS renders and
         # the transcript never shows. Requires a TTS model that supports markup, such as the Cartesia
