@@ -46,18 +46,65 @@ Open the Agent Console link, click **Start a session**, allow the microphone, an
 
 - **Agent:** LiveKit Cloud, region `ap-south` (Mumbai). First deployed with `lk agent create`; after a
   code change, run `lk agent deploy` from `agent/`. LiveKit supplies the `LIVEKIT_*` keys.
+- **Talk page:** `web/`, a small page and FastAPI backend for Vercel (Root Directory `web`).
 - Don't run `lk agent dev` while testing the deployed agent, or your local copy may answer the call.
+
+## Call limits
+
+Priya runs on free LiveKit credits (about 50 minutes of talking), so the talk page limits how much
+people can use her.
+
+| Limit | Default | In simple words | Setting |
+|---|---|---|---|
+| Call length | 60 seconds | Priya says goodbye and ends the call | `MAX_CALL_SECONDS` |
+| Per person | 2 calls | Each browser gets 2 calls, remembered with a cookie | `CALLS_PER_PERSON` |
+| Per network | 10 calls | People on the same Wi-Fi or office network share 10 calls | `CALLS_PER_NETWORK` |
+| Per hour | 5 calls | Everyone together can make 5 calls in any hour | `CALLS_PER_HOUR` |
+| In total | 40 calls | After 40 calls the demo stops | `CALLS_IN_TOTAL` |
+
+**How it works**
+
+1. A visitor clicks **Talk to Priya**, and the page asks the backend for a call.
+2. The backend counts earlier calls in the `voice_calls` table. If a limit is reached, it says no.
+3. Otherwise it records the call and gives the browser a signed pass that works for one call.
+4. The time limit is inside the pass. Priya reads it and ends the call herself, so changing the web
+   page doesn't give anyone more time.
+
+**What it can't do:** there is no login, so "per person" really means "per browser". Someone who
+switches browsers or clears their cookies gets 2 more calls. The hourly and total limits still apply
+to them, and those are what protect the credits.
+
+**To change a limit,** set it in `web/.env`, or in Vercel's environment variables and then redeploy.
+The defaults are in `web/config.py`. Set `CALLS_IN_TOTAL` to 0 to switch the demo off.
+
+### Run the talk page locally
+
+Run `web/schema.sql` once in your Postgres database, copy `web/.env.example` to `web/.env`, fill it
+in, then from `web/`:
+
+```bash
+uv run uvicorn main:app --reload
+```
 
 ## Project layout
 
 ```
 .
 ├── agent/                 # LiveKit's Python agent starter, customised
-│   ├── src/agent.py       # Priya: prompt, models, turn settings
+│   ├── src/agent.py       # Priya: models and turn settings
+│   ├── src/prompt.py      # what Priya says and how she behaves
+│   ├── src/call_limits.py # ends calls at the time limit
 │   ├── livekit.toml       # which LiveKit agent to deploy to (no secrets)
 │   ├── pyproject.toml     # dependencies (uv)
 │   ├── uv.lock
 │   └── .env.example       # LIVEKIT_* names, no values
+├── web/                   # talk page and its backend
+│   ├── main.py            # checks the limits, then hands out a call pass
+│   ├── config.py          # settings, including every limit
+│   ├── limits.py          # counts calls in Postgres
+│   ├── visitors.py        # recognises returning visitors
+│   ├── call_pass.py       # makes the signed LiveKit token
+│   └── public/            # the page itself
 ├── NOTES.md               # the three setting changes
 └── README.md
 ```
