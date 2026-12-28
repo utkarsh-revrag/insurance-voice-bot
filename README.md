@@ -6,6 +6,7 @@ budget; city; a callback time), summarises it, and promises an advisor callback.
 Built for **FDE training, weeks 1–2**, on [LiveKit Agents](https://docs.livekit.io/agents/).
 
 - **Talk to Priya:** https://insurance-voice-bot-kappa.vercel.app (3 calls of 2 minutes each; see [Call limits](#call-limits))
+- **Demo video:** [all three talk modes, ending with a full 2-minute call](https://drive.google.com/file/d/16ERVIgZcLyI47_9Jj9wPKkM0-gP7PG-m/view) (needs a RevRag login)
 - **Agent code:** [`agent/src/agent.py`](agent/src/agent.py) for the models, [`agent/src/talk_modes.py`](agent/src/talk_modes.py) for the turn settings, [`agent/src/prompt.py`](agent/src/prompt.py) for the prompt
 - **Setting-change notes:** [`NOTES.md`](NOTES.md), covering voice, turn detection and interruptions, with evidence
 - **LiveKit Cloud project:** `insurance-voice-bot` · `wss://insurance-voice-bot-3z5qqpj0.livekit.cloud`
