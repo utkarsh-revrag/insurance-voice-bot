@@ -5,44 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>Talk to Priya</title>
-    <style>
-      body {
-        max-width: 620px;
-        margin: 0 auto;
-        padding: 48px 24px;
-        font: 17px/1.6 system-ui, sans-serif;
-        color: #1f2a30;
-        background: #f6f8fa;
-      }
-      h1 { line-height: 1.2; }
-      button {
-        padding: 12px 24px;
-        font: inherit;
-        font-weight: 600;
-        color: #fff;
-        background: #14606b;
-        border: 0;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      button:disabled { opacity: 0.6; cursor: default; }
-      #status { min-height: 1.6em; }
-    </style>
+    <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
+  <body data-call="idle">
     <main>
-      <h1>Talk to Priya</h1>
-      <p>
-        Priya is a practice voice assistant for a made-up insurer, Sunrise Insurance. She asks what
-        cover you need and sums it up for an advisor.
-      </p>
-      <p>Allow the microphone when asked, then try: “I need health insurance for my family.”</p>
-      <button id="talk" type="button">Talk to Priya</button>
-      <p id="status" role="status"></p>
-      <p>
+      <header>
+        <h1>Talk to Priya</h1>
+        <p>
+          A practice voice assistant for a made-up insurer, Sunrise Insurance. Pick a mode and feel
+          how one setting changes the whole conversation.
+        </p>
+      </header>
+
+      <section class="stage" aria-label="Your call">
+        <div class="sun">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="56" />
+            <circle class="ring-left" cx="60" cy="60" r="56" pathLength="100" />
+          </svg>
+          <span id="timer" class="timer"></span>
+        </div>
+        <p id="status" role="status">Choose a mode to start.</p>
+      </section>
+
+      <section class="modes" aria-label="Talk modes">
+        <article class="mode normal">
+          <h2>Normal</h2>
+          <p>She waits while you think, and stops when you interrupt.</p>
+          <p class="try"><strong>Try:</strong> say “I need cover for me and my…”, trail off, then finish.</p>
+          <button type="button" data-mode="normal">Talk</button>
+        </article>
+        <article class="mode impatient">
+          <h2>Impatient</h2>
+          <p>She only listens for silence, so any pause means you’re done.</p>
+          <p class="try"><strong>Try:</strong> trail off the same way, and see if she jumps in.</p>
+          <button type="button" data-mode="impatient">Talk</button>
+        </article>
+        <article class="mode unstoppable">
+          <h2>Won’t stop talking</h2>
+          <p>Interruptions are off, so she always finishes her sentence.</p>
+          <p class="try"><strong>Try:</strong> talk over her while she’s speaking.</p>
+          <button type="button" data-mode="unstoppable">Talk</button>
+        </article>
+      </section>
+
+      <footer>
         <strong>Please don’t share real personal details.</strong> This is a demo, calls may be
-        recorded, and nobody will call you back. Each person gets a couple of short calls.
-      </p>
+        recorded, and nobody will call you back. Calls are short and limited for each person.
+      </footer>
       <noscript>This page needs JavaScript to start a call.</noscript>
     </main>
     <script
