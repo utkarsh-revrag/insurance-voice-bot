@@ -21,7 +21,7 @@ All settings live in [`agent/src/agent.py`](agent/src/agent.py), in the `AgentSe
 |---|---|
 | **What I changed** | `turn_detection`: LiveKit's smart turn-detector model (`inference.TurnDetector()`) → silence only (`"vad"`) |
 | **What I expected** | Silence-only detection would end my turn on any pause and cut off unfinished sentences; the smart model would wait |
-| **What happened** | With `"vad"`, saying *"I'm thinking of me and my..."* and pausing made Priya reply immediately to half a sentence. With the smart detector she waited. The traces (`eou_wait` spans) confirm it: VAD sessions used a **fixed 0.5 s** wait on every turn and never extended it; smart-detector sessions **varied between 0.3 s and 2.5 s**, extending the wait mid-sentence (the caller resumed without being cut off **9 times** in one session) and replying faster when the sentence was clearly finished. |
+| **What happened** | With `"vad"`, saying *"I'm thinking of me and my..."* and pausing made Priya reply immediately to half a sentence. With the smart detector she waited. The traces (`eou_wait` spans) confirm it: VAD sessions used a **fixed 0.5 s** wait on every turn and never extended it; smart-detector sessions **varied between 0.3 s and 2.5 s**, extending the wait mid-sentence (the caller resumed without being cut off **8 times** in one session) and replying faster when the sentence was clearly finished. |
 | **Takeaway** | VAD is a pure silence timer. The smart detector is both more patient mid-sentence and faster at the end of a sentence, so it stays the default. |
 
 ## 3. Interruptions
