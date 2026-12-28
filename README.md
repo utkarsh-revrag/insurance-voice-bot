@@ -51,21 +51,36 @@ Open the Agent Console link, click **Start a session**, allow the microphone, an
 
 ## Call limits
 
-The demo runs on free credits, so the talk page's backend checks these limits before each call.
-Change them with environment variables; no code change is needed.
+Priya runs on free LiveKit credits (about 50 minutes of talking), so the talk page limits how much
+people can use her.
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `MAX_CALL_SECONDS` | 60 | Priya says goodbye and ends the call |
-| `CALLS_PER_PERSON` | 2 | Calls per browser, remembered with a cookie |
-| `CALLS_PER_NETWORK` | 10 | Calls per internet address, which an office shares |
-| `CALLS_PER_HOUR` | 5 | Calls per hour, everyone together |
-| `CALLS_IN_TOTAL` | 40 | Calls ever; set to 0 to switch the demo off |
+| Limit | Default | In simple words | Setting |
+|---|---|---|---|
+| Call length | 60 seconds | Priya says goodbye and ends the call | `MAX_CALL_SECONDS` |
+| Per person | 2 calls | Each browser gets 2 calls, remembered with a cookie | `CALLS_PER_PERSON` |
+| Per network | 10 calls | People on the same Wi-Fi or office network share 10 calls | `CALLS_PER_NETWORK` |
+| Per hour | 5 calls | Everyone together can make 5 calls in any hour | `CALLS_PER_HOUR` |
+| In total | 40 calls | After 40 calls the demo stops | `CALLS_IN_TOTAL` |
 
-Clearing cookies gets around the per-person limit, so the hourly and total limits are what protect
-the credits. Each call is one row in the `voice_calls` table (`web/schema.sql`).
+**How it works**
 
-To run the page locally, copy `web/.env.example` to `web/.env`, fill it in, then from `web/`:
+1. A visitor clicks **Talk to Priya**, and the page asks the backend for a call.
+2. The backend counts earlier calls in the `voice_calls` table. If a limit is reached, it says no.
+3. Otherwise it records the call and gives the browser a signed pass that works for one call.
+4. The time limit is inside the pass. Priya reads it and ends the call herself, so changing the web
+   page doesn't give anyone more time.
+
+**What it can't do:** there is no login, so "per person" really means "per browser". Someone who
+switches browsers or clears their cookies gets 2 more calls. The hourly and total limits still apply
+to them, and those are what protect the credits.
+
+**To change a limit,** set it in `web/.env`, or in Vercel's environment variables and then redeploy.
+The defaults are in `web/config.py`. Set `CALLS_IN_TOTAL` to 0 to switch the demo off.
+
+### Run the talk page locally
+
+Run `web/schema.sql` once in your Postgres database, copy `web/.env.example` to `web/.env`, fill it
+in, then from `web/`:
 
 ```bash
 uv run uvicorn main:app --reload
@@ -85,6 +100,7 @@ uv run uvicorn main:app --reload
 │   └── .env.example       # LIVEKIT_* names, no values
 ├── web/                   # talk page and its backend
 │   ├── main.py            # checks the limits, then hands out a call pass
+│   ├── config.py          # settings, including every limit
 │   ├── limits.py          # counts calls in Postgres
 │   ├── visitors.py        # recognises returning visitors
 │   ├── call_pass.py       # makes the signed LiveKit token
