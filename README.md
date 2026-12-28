@@ -5,7 +5,8 @@ works out what cover they need (health, term life or motor; who it's for; ages; 
 budget; city; a callback time), summarises it, and promises an advisor callback.
 Built for **FDE training, weeks 1–2**, on [LiveKit Agents](https://docs.livekit.io/agents/).
 
-- **Agent code:** [`agent/src/agent.py`](agent/src/agent.py), which holds the prompt, models and turn settings
+- **Talk to Priya:** https://insurance-voice-bot-kappa.vercel.app (2 calls of 1 minute each; see [Call limits](#call-limits))
+- **Agent code:** [`agent/src/agent.py`](agent/src/agent.py) for the models and turn settings, [`agent/src/prompt.py`](agent/src/prompt.py) for the prompt
 - **Setting-change notes:** [`NOTES.md`](NOTES.md), covering voice, turn detection and interruptions, with evidence
 - **LiveKit Cloud project:** `insurance-voice-bot` · `wss://insurance-voice-bot-3z5qqpj0.livekit.cloud`
 
@@ -22,7 +23,7 @@ LiveKit's turn detector decides when the caller has finished, and interruptions 
 
 ## The prompt
 
-Priya's instructions are in the `Assistant` class in [`agent/src/agent.py`](agent/src/agent.py):
+Priya's instructions are in [`agent/src/prompt.py`](agent/src/prompt.py):
 voice output rules (short plain sentences, numbers spelled out), the seven qualifying questions
 asked one at a time, and guardrails: no premium quotes or claim promises, never ask for OTPs,
 PAN, Aadhaar, policy numbers or bank details, no detailed medical questions, and end politely if
@@ -46,7 +47,8 @@ Open the Agent Console link, click **Start a session**, allow the microphone, an
 
 - **Agent:** LiveKit Cloud, region `ap-south` (Mumbai). First deployed with `lk agent create`; after a
   code change, run `lk agent deploy` from `agent/`. LiveKit supplies the `LIVEKIT_*` keys.
-- **Talk page:** `web/`, a small page and FastAPI backend for Vercel (Root Directory `web`).
+- **Talk page:** https://insurance-voice-bot-kappa.vercel.app, a small page and FastAPI backend in `web/`.
+  Vercel redeploys it when `main` changes (Root Directory `web`).
 - Don't run `lk agent dev` while testing the deployed agent, or your local copy may answer the call.
 
 ## Call limits
